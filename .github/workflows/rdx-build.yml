@@ -1,0 +1,38 @@
+name: Build RDXAIBot
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'RDXAIBot-Source-1.0.0.zip'
+      - '.github/workflows/rdx-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Extract source archive
+        run: unzip -q RDXAIBot-Source-1.0.0.zip -d source
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Build plugin with Maven
+        run: mvn -B clean package -f source/RDXAIBot/pom.xml
+
+      - name: Upload plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: RDXAIBot-1.0.0
+          path: source/RDXAIBot/target/RDXAIBot-1.0.0.jar
+          if-no-files-found: error
